@@ -36,15 +36,34 @@ Visualizador de autos processuais do sistema eproc (TJ/SC) otimizado para dispos
 - Capa automática com índice do conteúdo exportado
 - Ideal para preparar arquivos menores para análise com IA
 
+### OCR (documentos escaneados)
+- Detecção de páginas sem texto (autos só-imagem) com aviso no visualizador
+- OCR sob demanda via Tesseract.js (português), página única ou em lote
+- Texto reconhecido fica pesquisável/copiável e alimenta a árvore e a análise
+- Resultado é armazenado localmente — não refaz OCR ao reabrir o processo
+
+### Resumo com IA (opcional)
+- Endpoint configurável compatível com OpenAI (Groq, Gemini, DeepSeek, local…)
+- Resumo por página, evento ou processo; copiar ou salvar como anotação
+- Chave de API fica apenas no dispositivo (⚙ Configurações); requer internet
+
 ### Outras
 - Tema claro/escuro
-- Abas para múltiplos processos simultâneos
-- Notas de voz vinculadas a páginas
-- Compartilhamento de posição via código
+- Abas para múltiplos processos simultâneos (estado e posição por processo)
+- Notas de voz e anotações persistidas em IndexedDB (sem limite de localStorage)
+- Compartilhamento de posição via código (suporta acentos)
 - Modo comparação lado-a-lado
 - Citação formatada (p. X dos autos do processo Y, Evento Z)
 - Modo apresentação (fullscreen)
-- PWA instalável (funciona offline após primeira carga)
+- PWA instalável com atualização automática (avisa quando há nova versão)
+- Acessibilidade: rótulos ARIA e respeito a "reduzir movimento"
+
+## Testes
+
+Abra `tests.html` no navegador (não requer instalação nem build). A página
+executa asserções sobre as funções puras de `lib.js` (classificação de eventos,
+codificação de posição com acentos, parsing da capa) e mostra um painel
+verde/vermelho.
 
 ## Cores dos Eventos
 
@@ -114,15 +133,18 @@ Acesse `http://localhost:8080` no navegador do celular (mesma rede Wi-Fi).
 - [PDF.js 4.9.155](https://mozilla.github.io/pdf.js/) — renderização de PDF
 - [JSZip 3.10.1](https://stuk.github.io/jszip/) — exportação DOCX
 - [pdf-lib 1.17.1](https://pdf-lib.js.org/) — exportação PDF seletiva
+- [Tesseract.js 5](https://tesseract.projectnaptha.com/) — OCR (carregado sob demanda)
 - [Outfit](https://fonts.google.com/specimen/Outfit) + [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) — tipografia
 
 ## Estrutura
 
 ```
 autos-eproc/
-├── index.html      # Aplicação completa (single-file)
+├── index.html      # Aplicação (single-file)
+├── lib.js          # Funções puras testáveis (classificação, capa, posição)
+├── tests.html      # Testes no navegador (sem build)
 ├── manifest.json   # PWA manifest
-├── sw.js           # Service worker (cache offline)
+├── sw.js           # Service worker (cache offline + auto-update)
 ├── icon-192.png    # Ícone PWA
 ├── icon-512.png    # Ícone PWA
 └── README.md

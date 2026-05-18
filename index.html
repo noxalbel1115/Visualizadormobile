@@ -94,12 +94,12 @@ input[type="file"]{display:none}
 [data-theme="light"] .tap-ripple{background:radial-gradient(circle,rgba(0,0,0,.05) 0%,transparent 70%)}
 
 /* HUD */
-#hud{position:absolute;top:var(--sat);left:0;right:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,var(--bg) 40%,transparent 100%);opacity:0;transition:opacity .4s;pointer-events:none}
+#hud{position:absolute;top:var(--sat);left:0;right:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(180deg,var(--bg) 40%,transparent 100%);opacity:0;transition:opacity .4s;pointer-events:none;overflow-x:auto;-webkit-overflow-scrolling:touch}
 #hud.show{opacity:1;pointer-events:auto}
-.hud-logo{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--gold);pointer-events:auto}
+.hud-logo{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--gold);pointer-events:auto;flex-shrink:0}
 .hud-logo span{font-weight:400;font-size:14px;color:var(--tx3);font-style:normal;margin-left:4px;font-family:var(--sans)}
 .hud-fill{flex:1}
-.hud-btn{width:42px;height:42px;border:1px solid var(--brd2);border-radius:50%;background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--tx);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:transform .1s}
+.hud-btn{width:40px;height:40px;flex-shrink:0;border:1px solid var(--brd2);border-radius:50%;background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--tx);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:transform .1s}
 [data-theme="light"] .hud-btn{background:rgba(0,0,0,.03)}
 .hud-btn:active{transform:scale(.9);border-color:var(--gold)}
 
@@ -508,10 +508,8 @@ $("#btnTheme").onclick=()=>{var d=document.documentElement.getAttribute("data-th
   var nv=d?"light":"dark";document.documentElement.setAttribute("data-theme",nv);
   localStorage.setItem("au-th",nv);updTh()};
 
-/* === CLASSIFY EVENT — FIXED with all patterns === */
-function classifyEvent(etl){
-  if(!etl)return"sys";
-  return lib.classifyEvent(etl)}
+/* === CLASSIFY EVENT (impl. testável em lib.js) === */
+function classifyEvent(etl){return lib.classifyEvent(etl)}
 
 /* PDF PROCESSING */
 async function resPg(P,item){if(!item||!item.dest)return null;try{var d=item.dest;if(typeof d==="string")d=await P.pdf.getDestination(d);if(d&&d[0])return(await P.pdf.getPageIndex(d[0]))+1}catch(e){}return null}
