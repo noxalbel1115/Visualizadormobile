@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testes — lib.js</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#121218;color:#dce0e8;margin:0;padding:20px;font-size:14px}
+h1{font-size:18px;color:#4aa8c0;margin:0 0 4px}
+#sum{margin:10px 0 16px;font-weight:700}
+.ok{color:#66bb6a}.bad{color:#ef5350}
+.row{padding:6px 10px;border-bottom:1px solid rgba(140,160,200,.12);display:flex;gap:10px}
+.row .s{flex-shrink:0;width:48px;font-weight:700}
+.row .n{flex:1}
+.row .d{color:#8a94a8;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Testes — lib.js</h1>
+<div id="sum">Executando…</div>
+<div id="out"></div>
+<script type="module">
+import * as lib from "./lib.js";
+var pass=0,fail=0,out=document.getElementById("out");
+function row(ok,name,detail){fail+=ok?0:1;pass+=ok?1:0;
+  var r=document.createElement("div");r.className="row";
+  r.innerHTML='<span class="s '+(ok?"ok":"bad")+'">'+(ok?"PASS":"FAIL")+'</span><span class="n">'+name+(detail?' <span class="d">'+detail+'</span>':'')+'</span>';
+  out.appendChild(r)}
+function eq(name,got,exp){row(got===exp,name,"esperado "+JSON.stringify(exp)+", obtido "+JSON.stringify(got))}
+function ok(name,cond,detail){row(!!cond,name,detail||"")}
+
+/* classifyEvent */
+[["SENTENÇA","sent"],["Julgado procedente","sent"],["SENTENÇA (Outro Processo)","sys"],
+ ["sentença","sent"],["SENTENCA","sent"],
+ ["DECISÃO INTERLOCUTÓRIA","dec"],["Tutela de urgência","dec"],["Liminar deferida","dec"],
+ ["PETIÇÃO INICIAL","pet-a"],["Réplica","pet-a"],["Emenda à inicial","pet-a"],
+ ["CONTESTAÇÃO","pet-d"],["Embargos de declaração","pet-d"],["Impugnação","pet-d"],["Reconvenção","pet-d"],
+ ["DESPACHO","judge"],["ATO ORDINATÓRIO","ato"],
+ ["Intimação","intim"],["Certidão","judge"],["Mandado de citação","judge"],
+ ["Conclusos para decisão","sys"],["Decorrido prazo","sys"],["Publicado no DJEN","sys"],
+ ["Juntada de auto","sys"],["",  "sys"],[null,"sys"]
+].forEach(([inp,exp])=>eq("classifyEvent("+JSON.stringify(inp)+")",lib.classifyEvent(inp),exp));
+
+/* encodePos / decodePos */
+var c1=lib.encodePos(42,"0001234-55.2024.8.16.0001");
+ok("round-trip ASCII",JSON.stringify(lib.decodePos(c1))===JSON.stringify({p:42,n:"0001234-55.2024.8.16.0001"}),c1);
+var nAcc="AÇÃO DE COBRANÇA — JOSÉ DAÇÃO";
+var c2=lib.encodePos(7,nAcc);var d2=lib.decodePos(c2);
+ok("round-trip acentuado",d2&&d2.p===7&&d2.n===nAcc,c2+" → "+JSON.stringify(d2));
+var legacy=btoa(JSON.stringify({p:5,n:"ABC"})).replace(/=/g,"");
+var dl=lib.decodePos(legacy);
+ok("fallback código legado ASCII",dl&&dl.p===5&&dl.n==="ABC",legacy+" → "+JSON.stringify(dl));
+ok("código inválido → null",lib.decodePos("@@notbase64@@")===null);
+ok("vazio → null",lib.decodePos("")===null);
+
+/* parseCapaText (texto já com \n) */
+var capa=[
+ "PROCEDIMENTO COMUM CÍVEL",
+ "0008123-45.2023.8.24.0090",
+ "Autuação: 14/03/2023",
+ "Valor da Causa: R$ 25.350,00",
+ "AUTOR",
+ "FULANO DE TAL DA SILVA",
+ "RÉU",
+ "BELTRANO COMÉRCIO LTDA",
+ "ADVOGADO SICRANO OAB/SC 12345"
+].join("\n");
+var d=lib.parseCapaText(capa);
+eq("capa.numero",d.numero,"0008123-45.2023.8.24.0090");
+ok("capa.classe = PROCEDIMENTO COMUM",/PROCEDIMENTO COMUM/i.test(d.classe||""),d.classe);
+eq("capa.autuacao",d.autuacao,"14/03/2023");
+eq("capa.valor",d.valor,"R$ 25.350,00");
+var aut=(d.partes||[]).find(p=>/Autor/i.test(p.role));
+var reu=(d.partes||[]).find(p=>/Réu/i.test(p.role));
+ok("parte Autor limpa",aut&&aut.name==="FULANO DE TAL DA SILVA",aut&&aut.name);
+ok("parte Réu não-colada (sem advogado/OAB)",reu&&reu.name==="BELTRANO COMÉRCIO LTDA",reu&&reu.name);
+ok("parseCapaText('') seguro",JSON.stringify(lib.parseCapaText(""))==="{}");
+
+var sum=document.getElementById("sum");
+sum.textContent=(fail===0?"✓ ":"✗ ")+pass+"/"+(pass+fail)+" passaram"+(fail?(" — "+fail+" falharam"):"");
+sum.className=fail===0?"ok":"bad";
+</script>
+</body>
+</html>
