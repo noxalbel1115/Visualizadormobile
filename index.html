@@ -1143,10 +1143,11 @@ $("#exitPres").onclick=()=>{presMode=false;document.body.classList.remove("pres-
   else if(document.webkitExitFullscreen)document.webkitExitFullscreen();toast("Apresentação desativada")};
 
 /* === ANNOTATION SYSTEM === */
-var annotations=JSON.parse(localStorage.getItem("au-cmt")||"[]");
+var annotations=[];
 var annotMode=false,annotDrag=false,annotX0=0,annotY0=0,annotSnapshot=null;
 
-function saveAnnot(){localStorage.setItem("au-cmt",JSON.stringify(annotations.map(a=>({pg:a.pg,pid:a.pid,text:a.text,ref:a.ref,img:a.img,ts:a.ts}))))}
+function saveAnnot(a){try{if(a)DB.put("annots",a).catch(()=>toast("Erro ao salvar anotação"))}catch(e){toast("Erro ao salvar anotação")}}
+function delAnnot(a){if(a&&a.id)DB.del("annots",a.id).catch(()=>toast("Erro ao excluir"))}
 
 function getEprocRef(pg){
   if(!activeP)return{ev:"—",doc:"—",relPg:pg,label:"p."+pg};
@@ -1236,8 +1237,9 @@ $("#annotBtnSave").onclick=()=>{
   var text=$("#annotText").value.trim();
   if(!text&&!annotSnapshot){toast("Escreva um comentário");return}
   var ref=getEprocRef(curPg);
-  annotations.push({pg:curPg,pid:activeP?.id||"",text,ref:ref.label,img:annotSnapshot||null,ts:Date.now()});
-  saveAnnot();renderComments();
+  var _a={id:""+Date.now()+Math.random().toString(36).slice(2,6),pg:curPg,pid:activeP?.id||"",text,ref:ref.label,img:annotSnapshot||null,ts:Date.now()};
+  annotations.push(_a);
+  saveAnnot(_a);renderComments();
   $("#annotPopup").classList.remove("show");annotSnapshot=null;
   /* exit annotation mode */
   annotMode=false;document.body.classList.remove("annot-active");
@@ -1258,9 +1260,9 @@ function renderComments(){
     row.innerHTML=h;
     row.querySelector(".cmt-goto").onclick=e=>{e.stopPropagation();goTo(c.pg,1);closeDrawer()};
     row.querySelector(".cmt-edit").onclick=e=>{e.stopPropagation();
-      var newText=prompt("Editar comentário:",c.text);if(newText!==null){c.text=newText;saveAnnot();renderComments()}};
+      var newText=prompt("Editar comentário:",c.text);if(newText!==null){c.text=newText;saveAnnot(c);renderComments()}};
     row.querySelector(".cmt-del").onclick=e=>{e.stopPropagation();
-      annotations.splice(annotations.indexOf(c),1);saveAnnot();renderComments();toast("Excluída")};
+      annotations.splice(annotations.indexOf(c),1);delAnnot(c);renderComments();toast("Excluída")};
     ct.appendChild(row)})}
 
 /* === DOCX EXPORT === */
@@ -1333,9 +1335,10 @@ function renderTabs(){
     ct.appendChild(tab)})}
 
 /* === VOICE NOTES === */
-var vnotes=JSON.parse(localStorage.getItem("au-vn")||"[]");
+var vnotes=[];
 var mediaRec=null,recChunks=[],isRecording=false;
-function saveVN(){localStorage.setItem("au-vn",JSON.stringify(vnotes.map(v=>({pg:v.pg,pid:v.pid,ts:v.ts,data:v.data}))))}
+function saveVN(v){try{if(v)DB.put("vnotes",v).catch(()=>toast("Erro ao salvar nota"))}catch(e){toast("Erro ao salvar nota")}}
+function delVN(v){if(v&&v.id)DB.del("vnotes",v.id).catch(()=>toast("Erro ao excluir"))}
 
 $("#recBtn").onclick=async()=>{
   if(isRecording){mediaRec.stop();return}
@@ -1345,12 +1348,13 @@ $("#recBtn").onclick=async()=>{
     mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
       var blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});
       var reader=new FileReader();reader.onloadend=()=>{
-        vnotes.push({pg:curPg,pid:activeP?.id||"",ts:Date.now(),data:reader.result});
-        saveVN();renderVNotes();toast("🎤 Nota salva — p."+curPg)};
+        var _v={id:""+Date.now()+Math.random().toString(36).slice(2,6),pg:curPg,pid:activeP?.id||"",ts:Date.now(),data:reader.result};
+        vnotes.push(_v);
+        saveVN(_v);renderVNotes();toast("🎤 Nota salva — p."+curPg)};
       reader.readAsDataURL(blob);
       isRecording=false;$("#recBtn").classList.remove("recording");$("#recStatus").firstChild.textContent="Toque para gravar nota na p. "};
     mediaRec.start();isRecording=true;
-    /* auto-stop after 60s to prevent localStorage overflow */
+    /* auto-stop after 60s to keep audio blobs reasonable */
     var recTimeout=setTimeout(()=>{if(isRecording&&mediaRec.state==="recording")mediaRec.stop()},60000);
     mediaRec.origStop=mediaRec.stop;mediaRec.stop=function(){clearTimeout(recTimeout);this.origStop()};
     $("#recBtn").classList.add("recording");$("#recStatus").firstChild.textContent="Gravando (máx 60s)... toque para parar ";
@@ -1366,7 +1370,7 @@ function renderVNotes(){
     var audio=document.createElement("audio");audio.controls=true;audio.src=v.data;audio.preload="none";
     row.innerHTML='<span class="vn-pg">p.'+v.pg+'</span>';row.appendChild(audio);
     var del=document.createElement("span");del.className="vn-del";del.textContent="✕";
-    del.onclick=()=>{vnotes.splice(vnotes.indexOf(v),1);saveVN();renderVNotes()};
+    del.onclick=()=>{vnotes.splice(vnotes.indexOf(v),1);delVN(v);renderVNotes()};
     row.appendChild(del);
     row.querySelector(".vn-pg").onclick=()=>{goTo(v.pg,1);closeDrawer()};
     ct.appendChild(row)})}
@@ -1434,6 +1438,16 @@ document.onkeydown=e=>{if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagNam
   else if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();goTo(curPg+1,1)}
   else if(e.key==="Home"){e.preventDefault();goTo(1,-1)}
   else if(e.key==="End"&&activeP){e.preventDefault();goTo(activeP.total,1)}};
+
+/* === HYDRATE STORES + MIGRATE localStorage → IndexedDB === */
+async function loadStores(){
+  try{annotations=await DB.getAll("annots")}catch(e){annotations=[]}
+  try{vnotes=await DB.getAll("vnotes")}catch(e){vnotes=[]}
+  var oc=localStorage.getItem("au-cmt");
+  if(oc){try{JSON.parse(oc).forEach(a=>{a.id=a.id||(""+(a.ts||Date.now())+Math.random().toString(36).slice(2,6));annotations.push(a);DB.put("annots",a).catch(()=>{})});localStorage.removeItem("au-cmt")}catch(e){}}
+  var ov=localStorage.getItem("au-vn");
+  if(ov){try{JSON.parse(ov).forEach(v=>{v.id=v.id||(""+(v.ts||Date.now())+Math.random().toString(36).slice(2,6));vnotes.push(v);DB.put("vnotes",v).catch(()=>{})});localStorage.removeItem("au-vn")}catch(e){}}}
+await loadStores();
 
 /* === RESTORE === */
 (async()=>{try{var files=await DB.getAll("files");var pdfs=files.filter(f=>f.type==="pdf");
