@@ -959,6 +959,16 @@ function updateSelBar(){
   var bar=$("#selExportBar");
   if(selPages.size>0){bar.classList.add("show");$("#selCount").textContent=selPages.size+" pág"}
   else{bar.classList.remove("show")}}
+/* update only checkbox/partial state on existing rows (no full rebuild) */
+function refreshSelClasses(){
+  $$("#treeScroll .ev").forEach(row=>{
+    var s=+row.dataset.startpg,e=+row.dataset.endpg,all=e>=s,some=false;
+    for(var p=s;p<=e;p++){if(selPages.has(p))some=true;else all=false}
+    var cb=row.querySelector(".ev-check");if(cb){cb.checked=all;cb.classList.toggle("partial",!all&&some)}
+    row.querySelectorAll(".ev-doc").forEach(dc=>{
+      var ds=+dc.dataset.pg,de=+dc.dataset.endpg,dall=de>=ds;
+      for(var x=ds;x<=de;x++){if(!selPages.has(x))dall=false}
+      var dcb=dc.querySelector(".doc-check");if(dcb)dcb.checked=dall})})}
 
 function renderTree(filter=""){
   var root=$("#treeScroll");root.innerHTML="";
@@ -1008,19 +1018,19 @@ function renderTree(filter=""){
         var docPages=[];for(var dp=d.pg;dp<=d.endPg;dp++)docPages.push(dp);
         var dSel=docPages.length>0&&docPages.every(p=>selPages.has(p));
         return'<span class="ev-doc" data-pg="'+d.pg+'" data-endpg="'+d.endPg+'"><input type="checkbox" class="doc-check"'+(dSel?" checked":"")+' data-from="'+d.pg+'" data-to="'+d.endPg+'">Doc.'+d.num+'</span>'}).join("")+'</div>':"")
-      +'</div><button class="ev-star'+(isBM?" on":"")+'">★</button>';
+      +'</div><button class="ev-star'+(isBM?" on":"")+'" aria-label="Marcar evento">★</button>';
     /* Event checkbox */
     var evCb=row.querySelector(".ev-check");
     evCb.onclick=e=>{e.stopPropagation();
       if(evCb.checked){for(var sp=startPg;sp<=endPg;sp++)selPages.add(sp);if(meta.sepPage)selPages.add(meta.sepPage)}
       else{for(var sp=startPg;sp<=endPg;sp++)selPages.delete(sp);if(meta.sepPage)selPages.delete(meta.sepPage)}
-      renderTree(filter);updateSelBar()};
+      refreshSelClasses();updateSelBar()};
     /* Doc checkboxes */
     row.querySelectorAll(".doc-check").forEach(cb=>{cb.onclick=e=>{e.stopPropagation();
       var from=parseInt(cb.dataset.from),to=parseInt(cb.dataset.to);
       if(cb.checked){for(var p=from;p<=to;p++)selPages.add(p)}
       else{for(var p=from;p<=to;p++)selPages.delete(p)}
-      renderTree(filter);updateSelBar()}});
+      refreshSelClasses();updateSelBar()}});
     /* Click to navigate */
     row.querySelector(".ev-body").onclick=()=>{if(ev.docs[0]?.pg){haptic();goTo(ev.docs[0].pg,ev.docs[0].pg>curPg?1:-1);closeDrawer()}};
     row.querySelectorAll(".ev-doc").forEach(d=>{d.onclick=e=>{if(e.target.classList.contains("doc-check"))return;e.stopPropagation();var pg=parseInt(d.dataset.pg);if(pg){haptic();goTo(pg,pg>curPg?1:-1);closeDrawer()}}});
@@ -1029,8 +1039,8 @@ function renderTree(filter=""){
   updateUI();updateSelBar()}
 
 /* Selection buttons */
-$("#selBtnAll").onclick=()=>{if(!activeP)return;for(var i=1;i<=activeP.total;i++)selPages.add(i);renderTree($("#treeSearch").value)};
-$("#selBtnClear").onclick=()=>{selPages.clear();renderTree($("#treeSearch").value)};
+$("#selBtnAll").onclick=()=>{if(!activeP)return;for(var i=1;i<=activeP.total;i++)selPages.add(i);refreshSelClasses();updateSelBar()};
+$("#selBtnClear").onclick=()=>{selPages.clear();refreshSelClasses();updateSelBar()};
 
 /* === EXPORT SELECTED PAGES AS PDF === */
 $("#selBtnExport").onclick=async()=>{
@@ -1081,7 +1091,7 @@ $("#selBtnExport").onclick=async()=>{
     toast("PDF exportado — "+sorted.length+" pág")}
   catch(ex){toast("Erro: "+ex.message);console.error(ex)}};
 
-$("#treeSearch").oninput=e=>renderTree(e.target.value);
+var _tsT;$("#treeSearch").oninput=e=>{clearTimeout(_tsT);var v=e.target.value;_tsT=setTimeout(()=>renderTree(v),150)};
 
 /* === ANALYSIS === */
 function renderAnalysis(){
