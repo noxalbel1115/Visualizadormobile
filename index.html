@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Autos</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
@@ -20,6 +20,7 @@
 @keyframes sp{to{transform:rotate(360deg)}}
 @keyframes toastIn{from{transform:translateY(16px) translateX(-50%);opacity:0}to{transform:translateY(0) translateX(-50%);opacity:1}}
 @keyframes rippleOut{0%{transform:translate(-50%,-50%) scale(0);opacity:.2}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}.pg-ct.anim-up,.pg-ct.anim-down,.pg-ct.anim-in{animation:none!important}}
 
 /* === DARK THEME (default) — leather + gold === */
 [data-theme="dark"]{
@@ -96,7 +97,7 @@ input[type="file"]{display:none}
 .hud-logo{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--gold);pointer-events:auto}
 .hud-logo span{font-weight:400;font-size:14px;color:var(--tx3);font-style:normal;margin-left:4px;font-family:var(--sans)}
 .hud-fill{flex:1}
-.hud-btn{width:38px;height:38px;border:1px solid var(--brd2);border-radius:50%;background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--tx);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:transform .1s}
+.hud-btn{width:42px;height:42px;border:1px solid var(--brd2);border-radius:50%;background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--tx);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:transform .1s}
 [data-theme="light"] .hud-btn{background:rgba(0,0,0,.03)}
 .hud-btn:active{transform:scale(.9);border-color:var(--gold)}
 
@@ -129,7 +130,7 @@ input[type="file"]{display:none}
 .bb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.bb-ev{font-family:var(--serif);font-size:13px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb-pg{font-family:var(--mono);font-size:11px;color:var(--gold);flex-shrink:0}.bb-pg small{color:var(--tx3)}
 .bb-sep{width:1px;height:20px;background:var(--brd);margin:0 2px}
-.bb-btn{width:34px;height:34px;border:none;border-radius:50%;background:transparent;color:var(--tx2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bb-btn{width:40px;height:40px;min-width:40px;min-height:40px;border:none;border-radius:50%;background:transparent;color:var(--tx2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .bb-btn:active{color:var(--gold)}.bb-btn.on{color:var(--warn)}
 #dragInd{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;font-family:var(--serif);font-size:18px;color:var(--gold);background:rgba(14,18,20,.7);backdrop-filter:blur(8px);border:1px solid var(--brd2);border-radius:12px;padding:8px 20px;pointer-events:none;opacity:0;transition:opacity .15s}
 [data-theme="light"] #dragInd{background:rgba(255,255,255,.85);color:var(--gold)}
@@ -150,7 +151,7 @@ input[type="file"]{display:none}
 .d-close{width:32px;height:32px;border:1px solid var(--brd);border-radius:50%;background:none;color:var(--tx3);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .d-close:active{border-color:var(--gold);color:var(--gold)}
 .d-tabs{display:flex;border-bottom:1px solid var(--brd);flex-shrink:0}
-.d-tab{flex:1;padding:10px 4px;font-size:10px;font-weight:600;color:var(--tx3);cursor:pointer;text-align:center;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid transparent}
+.d-tab{flex:1;padding:12px 4px;font-size:10px;font-weight:600;color:var(--tx3);cursor:pointer;text-align:center;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid transparent}
 .d-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
 .d-panel{display:none;flex:1;overflow:hidden;flex-direction:column}.d-panel.active{display:flex}
 /* search + filter chips */
@@ -390,7 +391,7 @@ input[type="file"]{display:none}
 <body>
 <div id="app">
   <div id="procTabs"></div>
-  <div class="compare-bar" id="compareBar"><button class="cmp-nav" id="cmpPrevL">◁</button><span class="cmp-label" id="cmpLabelL">—</span><span style="color:var(--tx3);font-size:10px">│</span><span class="cmp-label" id="cmpLabelR">—</span><button class="cmp-nav" id="cmpPrevR">◁</button><button class="cmp-nav" id="cmpNextR">▷</button><button class="cmp-nav" id="cmpClose" style="margin-left:8px;color:var(--danger)">✕</button></div>
+  <div class="compare-bar" id="compareBar"><button class="cmp-nav" id="cmpPrevL" aria-label="Página anterior (esquerda)">◁</button><span class="cmp-label" id="cmpLabelL">—</span><span style="color:var(--tx3);font-size:10px">│</span><span class="cmp-label" id="cmpLabelR">—</span><button class="cmp-nav" id="cmpPrevR" aria-label="Anterior (direita)">◁</button><button class="cmp-nav" id="cmpNextR" aria-label="Próxima (direita)">▷</button><button class="cmp-nav" id="cmpClose" style="margin-left:8px;color:var(--danger)" aria-label="Fechar comparação">✕</button></div>
   <div id="annotModeBar">✎ Modo Anotação — toque e arraste para selecionar <button id="annotCancel">Sair</button></div>
   <div id="viewer">
     <div id="annotRect"></div>
@@ -407,15 +408,15 @@ input[type="file"]{display:none}
     <div id="zoomInd"></div>
     <div id="watermark"></div>
   </div>
-  <div id="hud"><div class="hud-logo">Autos<span>eproc</span></div><div class="hud-fill"></div><button class="hud-btn" id="btnCompare" title="Comparar">⊞</button><button class="hud-btn" id="btnShare" title="Compartilhar posição">⤴</button><button class="hud-btn" id="btnPres" title="Apresentação">▢</button><button class="hud-btn" id="btnHist" title="Histórico">◷</button><button class="hud-btn" id="btnTheme" title="Tema">☽</button><button class="hud-btn" id="btnLoad" title="Abrir">+</button></div>
+  <div id="hud"><div class="hud-logo">Autos<span>eproc</span></div><div class="hud-fill"></div><button class="hud-btn" id="btnAI" title="Resumir com IA" aria-label="Resumir com IA">✦</button><button class="hud-btn" id="btnSettings" title="Configurações" aria-label="Configurações">⚙</button><button class="hud-btn" id="btnCompare" title="Comparar" aria-label="Comparar páginas">⊞</button><button class="hud-btn" id="btnShare" title="Compartilhar posição" aria-label="Compartilhar posição">⤴</button><button class="hud-btn" id="btnPres" title="Apresentação" aria-label="Modo apresentação">▢</button><button class="hud-btn" id="btnHist" title="Histórico" aria-label="Histórico de processos">◷</button><button class="hud-btn" id="btnTheme" title="Tema" aria-label="Alternar tema claro/escuro">☽</button><button class="hud-btn" id="btnLoad" title="Abrir" aria-label="Abrir processo">+</button></div>
   <div id="rail"><div id="railTrack"><div id="railFill"></div><div id="railThumb"></div><div id="railTip">p.1</div></div><div id="railPreview"><canvas id="railPvCv"></canvas></div></div>
-  <div id="bottomBar"><div class="bb-dot" id="bbDot"></div><span class="bb-ev" id="bbEvLabel">—</span><span class="bb-pg" id="bbPg">—</span><div class="bb-sep"></div><button class="bb-btn" id="btnAnnot" title="Anotar">✎</button><button class="bb-btn" id="btnCite" title="Copiar citação">§</button><button class="bb-btn" id="btnBM">☆</button><button class="bb-btn" id="btnCopy">⎘</button><button class="bb-btn" id="btnExport" title="Exportar texto">↓</button><button class="bb-btn" id="btnMenu">☰</button></div>
+  <div id="bottomBar"><div class="bb-dot" id="bbDot"></div><span class="bb-ev" id="bbEvLabel">—</span><span class="bb-pg" id="bbPg">—</span><div class="bb-sep"></div><button class="bb-btn" id="btnOCR" title="OCR (página escaneada)" aria-label="OCR da página escaneada">⊡</button><button class="bb-btn" id="btnAnnot" title="Anotar" aria-label="Anotar">✎</button><button class="bb-btn" id="btnCite" title="Copiar citação" aria-label="Copiar citação">§</button><button class="bb-btn" id="btnBM" aria-label="Marcar página">☆</button><button class="bb-btn" id="btnCopy" aria-label="Copiar texto da página">⎘</button><button class="bb-btn" id="btnExport" title="Exportar texto" aria-label="Exportar texto">↓</button><button class="bb-btn" id="btnMenu" aria-label="Abrir árvore de eventos">☰</button></div>
   <div id="swipeHint">deslize para folhear ↕</div>
 </div>
 <div id="drawerBg"></div>
 <div id="drawer">
-  <div class="d-head"><span class="d-title" id="dTitle">Árvore</span><button class="d-close" id="btnDrawerClose">✕</button></div>
-  <div class="d-tabs"><div class="d-tab active" data-t="tree">Árvore</div><div class="d-tab" data-t="analysis">Análise</div><div class="d-tab" data-t="comments">✎</div><div class="d-tab" data-t="marks">★</div><div class="d-tab" data-t="voice">🎤</div></div>
+  <div class="d-head"><span class="d-title" id="dTitle">Árvore</span><button class="d-close" id="btnDrawerClose" aria-label="Fechar painel">✕</button></div>
+  <div class="d-tabs" role="tablist"><div class="d-tab active" data-t="tree" role="tab" aria-label="Árvore de eventos">Árvore</div><div class="d-tab" data-t="analysis" role="tab" aria-label="Análise">Análise</div><div class="d-tab" data-t="comments" role="tab" aria-label="Comentários">✎</div><div class="d-tab" data-t="marks" role="tab" aria-label="Marcadores">★</div><div class="d-tab" data-t="voice" role="tab" aria-label="Notas de voz">🎤</div></div>
   <div class="d-panel active" id="dpTree">
     <div class="d-toolbar">
       <div class="d-sinput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="treeSearch" placeholder="Filtrar..."></div>
@@ -436,7 +437,7 @@ input[type="file"]{display:none}
   <div class="d-panel" id="dpMarks"><div class="d-scroll" id="bmList"><div class="empty"><p>Marque com ☆</p></div></div></div>
   <div class="d-panel" id="dpVoice">
     <div style="display:flex;align-items:center;gap:8px;padding:12px">
-      <button id="recBtn">●</button>
+      <button id="recBtn" aria-label="Gravar nota de voz">●</button>
       <span style="font-size:11px;color:var(--tx2)" id="recStatus">Toque para gravar nota na p. <span id="recPg">—</span></span>
     </div>
     <div class="d-scroll vnote-ct" id="vnoteList"><div class="empty"><p>Grave notas de áudio</p></div></div>
@@ -452,10 +453,12 @@ input[type="file"]{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script type="module">
+import * as lib from "./lib.js";
 var pdfjsLib;try{pdfjsLib=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs"}catch(e){document.body.innerHTML="<p style='padding:40px;color:red'>Erro: "+e.message+"</p>";throw e}
 var $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 var escH=s=>s?(s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"):"";
 function toast(m,d=2200){var e=document.createElement("div");e.className="toast";e.textContent=m;$("#toasts").appendChild(e);setTimeout(()=>{e.style.opacity="0";setTimeout(()=>e.remove(),200)},d)}
+window.__toast=toast;
 function ld(t,p){$("#ldTxt").textContent=t;if(p>=0)$("#pfill").style.width=p+"%";$("#loading").classList.add("active")}
 function ldOff(){$("#loading").classList.remove("active")}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
@@ -466,7 +469,7 @@ function copyText(txt){
 function fallbackCopy(txt){try{var ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;left:-9999px;top:-9999px";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}}
 
 var DB={db:null};
-DB.init=()=>new Promise((res,rej)=>{var r=indexedDB.open("autos-v4",2);r.onupgradeneeded=e=>{var db=e.target.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files",{keyPath:"id"})};r.onsuccess=e=>{DB.db=e.target.result;res()};r.onerror=rej});
+DB.init=()=>new Promise((res,rej)=>{var r=indexedDB.open("autos-v4",3);r.onupgradeneeded=e=>{var db=e.target.result;["files","annots","vnotes","meta","ocr"].forEach(s=>{if(!db.objectStoreNames.contains(s))db.createObjectStore(s,{keyPath:"id"})})};r.onsuccess=e=>{DB.db=e.target.result;res()};r.onerror=rej});
 DB.put=(s,d)=>new Promise((res,rej)=>{var tx=DB.db.transaction(s,"readwrite");tx.objectStore(s).put(d);tx.oncomplete=res;tx.onerror=rej});
 DB.getAll=s=>new Promise((res,rej)=>{var r=DB.db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=rej});
 DB.del=(s,k)=>new Promise((res,rej)=>{var tx=DB.db.transaction(s,"readwrite");tx.objectStore(s).delete(k);tx.oncomplete=res;tx.onerror=rej});
@@ -491,24 +494,14 @@ $("#btnTheme").onclick=()=>{var d=document.documentElement.getAttribute("data-th
 /* === CLASSIFY EVENT — FIXED with all patterns === */
 function classifyEvent(etl){
   if(!etl)return"sys";
-  var t=etl.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  if(/conclus|decorrido|publicado|disponibiliz|baixa|carga|distribui|juntada\s*auto|transito\s*em|pagamento|custas|guias|recolhimento|deposito|outros/.test(t))return"sys";
-  if(/sentenc|julgad[oa]|improced|proced(?!im)|absolv|conden|homolog/.test(t))return(/outro\s*processo/.test(t))?"sys":"sent";
-  if(/decisao|interlocut|tutela|liminar|antecipa|despacho.*decisao|decisao.*despacho/.test(t))return"dec";
-  if(/peticao|inicial|replica|aditamento|requerimento(?!\s*d[eo]\s*r)|pedido|emenda/.test(t))return"pet-a";
-  if(/contestac|impugnac|embarg|excecao|reconven|contramin/.test(t))return"pet-d";
-  if(/despacho/.test(t))return"judge";
-  if(/ato\s*ordin/.test(t))return"ato";
-  if(/intimac|expedid|certificad|ciencia/.test(t))return"intim";
-  if(/certidao|mandado|oficio|comunicac|audiencia/.test(t))return"judge";
-  return"sys"}
+  return lib.classifyEvent(etl)}
 
 /* PDF PROCESSING */
 async function resPg(P,item){if(!item||!item.dest)return null;try{var d=item.dest;if(typeof d==="string")d=await P.pdf.getDestination(d);if(d&&d[0])return(await P.pdf.getPageIndex(d[0]))+1}catch(e){}return null}
 async function buildEventsFromOutline(P){var raw=await P.pdf.getOutline();if(!raw||!raw.length)return false;var l2=(raw[0]&&raw[0].items&&raw[0].items.length>0)?raw[0].items:raw;var evMap=new Map(),found=false;for(var i=0;i<l2.length;i++){var item=l2[i],pg=await resPg(P,item),title=(item.title||"").trim();var m=title.match(/Evento\s+(\d+)\s*[\-\u2013\u2014]\s*Doc[.\s]+(\d+)\s*[\-\u2013\u2014]\s*(.+)/i);if(m){found=true;var evN=parseInt(m[1]),docN=parseInt(m[2]),docT=m[3].trim();if(!evMap.has(evN))evMap.set(evN,{num:evN,docs:[],startPg:pg||1});var pages=[];if(item.items)for(var j=0;j<item.items.length;j++)pages.push({label:item.items[j].title||"",pg:await resPg(P,item.items[j])});evMap.get(evN).docs.push({num:docN,type:docT,pg,pages})}}if(found){P.events=[...evMap.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1]);return true}return false}
 function buildEventsFromSeparators(P){var evMap=new Map();for(var pg=1;pg<=P.total;pg++){var t=P.txt[pg]||"";if(!t.includes("SEPARA"))continue;var evM=t.match(/Evento\s+(\d+)/i);if(!evM)continue;var evN=parseInt(evM[1]);if(!evMap.has(evN))evMap.set(evN,{num:evN,docs:[],startPg:pg});var docM=t.match(/Doc[.\s]+(\d+)/i),docN=docM?parseInt(docM[1]):(evMap.get(evN).docs.length+1);var etM=t.match(/Evento:\s*([A-Z][A-Z0-9_\s%]+?)(?:\s*Data:|\s*Usu)/i);var evType=etM?etM[1].trim().replace(/_/g," ").substring(0,60):"Documento";var docPages=[],nextSep=P.total+1;for(var np=pg+1;np<=P.total;np++){if((P.txt[np]||"").includes("SEPARA")){nextSep=np;break}}for(var dp=pg+1;dp<nextSep;dp++)docPages.push({label:"p."+dp,pg:dp});evMap.get(evN).docs.push({num:docN,type:evType,pg:(pg+1<=P.total&&!(P.txt[pg+1]||"").includes("SEPARA"))?pg+1:pg,pages:docPages})}if(evMap.size>0){P.events=[...evMap.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1]);return true}return false}
 async function extractAll(P){for(var i=1;i<=P.total;i+=30){var ps=[];for(var j=i;j<Math.min(i+30,P.total+1);j++)ps.push(exPg(P,j));await Promise.all(ps);ld("Lendo...",40+Math.round((i/P.total)*25))}}
-async function exPg(P,n){try{var p=await P.pdf.getPage(n);var c=await p.getTextContent();P.txt[n]=c.items.map(i=>i.str).join(" ")}catch(e){P.txt[n]=""}}
+async function exPg(P,n){try{var p=await P.pdf.getPage(n);var c=await p.getTextContent();var o="",py=null;c.items.forEach(it=>{if(it.transform){var y=it.transform[5];if(py!==null&&Math.abs(y-py)>2)o+="\n";py=y}o+=it.str;o+=it.hasEOL?"\n":" "});P.txt[n]=o.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n")}catch(e){P.txt[n]=""}}
 function parseSepPages(P){for(var pg=1;pg<=P.total;pg++){var t=P.txt[pg]||"";if(!t.includes("SEPARA"))continue;var evM=t.match(/Evento\s+(\d+)/i);if(!evM)continue;var evN=parseInt(evM[1]),evType="",date="";var etM=t.match(/Evento:\s*([A-Z][A-Z0-9_\s%]+?)(?:\s*Data:|\s*Usu)/i);if(etM)evType=etM[1].trim().replace(/_/g," ").substring(0,60);var dM=t.match(/(\d{2}\/\d{2}\/\d{4})\s*(\d{2}:\d{2})/);if(dM)date=dM[1]+" "+dM[2];
   /* Extract polo indication from separator text */
   var polo=null;
@@ -531,7 +524,7 @@ function assignPolos(P){
   Object.values(P.sepMeta).forEach(meta=>{
     if(meta.polo&&meta.cls==="pet-a"&&meta.polo==="reu")meta.cls="pet-d";
     if(meta.polo&&meta.cls==="pet-d"&&meta.polo==="autor")meta.cls="pet-a"})}
-function parseCapa(P){var ct=[P.txt[1],P.txt[2],P.txt[3]].filter(Boolean).join(" ");var d={},m;m=ct.match(/\d{7}[\-\.]\d{2}[\.\-]\d{4}[\.\-]\d[\.\-]\d{2}[\.\-]\d{4}/);if(m)d.numero=m[0];var cp=[/EXECU..O DE T.TULO EXTRAJUDICIAL/i,/CUMPRIMENTO DE SENTEN.A/i,/EMBARGOS . EXECU/i,/PROCEDIMENTO COMUM/i,/A..O DE COBRAN.A/i,/A..O PENAL/i,/MEDI.AS PROTET/i];for(var i=0;i<cp.length;i++){m=ct.match(cp[i]);if(m){d.classe=m[0];break}}m=ct.match(/autua..o:\s*(\d{2}\/\d{2}\/\d{4})/i);if(m)d.autuacao=m[1];m=ct.match(/Valor da Causa:\s*R?\$?\s*([\d\.,]+)/i);if(m)d.valor="R$ "+m[1];d.partes=[];[[/EXEQUENTE\s+([^\n]{5,80})/i,"Exequente"],[/AUTOR[A]?\s+([^\n]{5,80})/i,"Autor"],[/EXECUTADO\s+([^\n]{5,80})/i,"Executado"],[/R[E\u00C9]U\s+([^\n]{5,80})/i,"Réu"],[/V.TIMA\s+([^\n]{5,80})/i,"Vítima"]].forEach(([re,role])=>{m=ct.match(re);if(m)d.partes.push({role,name:m[1].replace(/\s*[-\(].*Pessoa.*/i,"").trim().substring(0,80)})});P.capa=d}
+function parseCapa(P){P.capa=lib.parseCapaText([P.txt[1],P.txt[2],P.txt[3]].filter(Boolean).join("\n"))}
 function analyze(P){
   var lo=Object.values(P.txt).join(" ").toLowerCase();
   var A={alerts:[],kw:[],values:[],citations:[],deadlines:[],legalCites:[],missingPieces:[],laudas:{autor:0,reu:0,juizo:0,sys:0}};
@@ -1379,8 +1372,8 @@ function renderVNotes(){
     ct.appendChild(row)})}
 
 /* === SHARE POSITION === */
-function encodePos(){if(!activeP)return"";return btoa(JSON.stringify({p:curPg,n:activeP.capa?.numero||activeP.name})).replace(/=/g,"")}
-function decodePos(code){try{var pad=code+"====".substring(0,(4-code.length%4)%4);return JSON.parse(atob(pad))}catch(e){return null}}
+function encodePos(){if(!activeP)return"";return lib.encodePos(curPg,activeP.capa?.numero||activeP.name)}
+var decodePos=code=>lib.decodePos(code);
 
 $("#btnShare").onclick=()=>{if(!activeP){toast("Carregue PDF");return}
   var code=encodePos();$("#shareCode").textContent=code;
@@ -1459,6 +1452,6 @@ document.onkeydown=e=>{if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagNam
 /* === RESIZE === */
 var _rzT;window.addEventListener("resize",()=>{clearTimeout(_rzT);_rzT=setTimeout(async()=>{if(activeP){await autoFit(activeP);renderPage(curPg)}},250)});
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator){var _updNotified=false;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='sw-updated'&&!_updNotified){_updNotified=true;try{window.__toast&&window.__toast('Nova versão disponível — recarregue',6000)}catch(_){}}})}</script>
 </body>
 </html>
