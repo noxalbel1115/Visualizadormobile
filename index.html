@@ -475,10 +475,19 @@ DB.getAll=s=>new Promise((res,rej)=>{var r=DB.db.transaction(s).objectStore(s).g
 DB.del=(s,k)=>new Promise((res,rej)=>{var tx=DB.db.transaction(s,"readwrite");tx.objectStore(s).delete(k);tx.oncomplete=res;tx.onerror=rej});
 await DB.init();
 
-var PDFS=[],activeP=null,curPg=1,zoom=1,baseZoom=1,skipSep=true,_rendering=false;
+var PDFS=[],activeP=null,curPg=1,zoom=1,baseZoom=1,skipSep=true,_rendering=false,_pending=null,_lpT=null;
 var bm=JSON.parse(localStorage.getItem("au-bm")||"[]");function saveBM(){localStorage.setItem("au-bm",JSON.stringify(bm))}
 var activeFilter="all"; // filter chip state
 var pgHistory=[]; // for shake-back
+/* === PER-PDF VIEW STATE === */
+function saveTabState(P){if(!P)return;P._st={curPg,zoom,baseZoom,panX,panY,pgHistory:pgHistory.slice(),selPages:[...selPages],comparePgR,activeFilter}}
+function loadTabState(P){_pending=null;var s=P&&P._st;
+  if(s){curPg=s.curPg;zoom=s.zoom;baseZoom=s.baseZoom;panX=s.panX;panY=s.panY;pgHistory=s.pgHistory.slice();selPages=new Set(s.selPages);comparePgR=s.comparePgR;activeFilter=s.activeFilter||"all"}
+  else{curPg=(P&&P._lastPg)||1;panX=0;panY=0;pgHistory=[];selPages=new Set();comparePgR=1;activeFilter="all"}}
+/* switch active PDF: snapshot old, fit if fresh, restore new, render chain */
+async function switchToP(P){if(!P)return;saveTabState(activeP);activeP=P;if(!P._st)await autoFit(P);loadTabState(P);
+  $("#welcome").style.display="none";$("#hud").classList.add("show");$("#rail").classList.add("show");$("#bottomBar").classList.add("show");
+  renderPage(curPg);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes();renderComments()}
 
 /* THEME */
 var th=localStorage.getItem("au-th")||"light";
@@ -604,11 +613,9 @@ async function loadPDF(file){
     ld("Metadados...",65);parseSepPages(P);parseCapa(P);assignPolos(P);
     if(!fo||P.events.length===0){ld("Eventos...",75);buildEventsFromSeparators(P)}
     ld("Análise...",85);analyze(P);
-    PDFS.push(P);activeP=P;
-    $("#welcome").style.display="none";
-    $("#hud").classList.add("show");$("#rail").classList.add("show");$("#bottomBar").classList.add("show");
+    PDFS.push(P);
     $("#swipeHint").classList.add("show");setTimeout(()=>$("#swipeHint").classList.remove("show"),4000);
-    await autoFit(P);renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes();renderComments();
+    await switchToP(P);
     ldOff();toast(P.total+" pág · "+P.events.length+" eventos");
     DB.put("files",{id:P.id,type:"pdf",name:P.name,data:bufCopy}).catch(e=>console.warn("DB:",e));
   }catch(err){ldOff();toast("Erro: "+err.message);console.error(err)}}
@@ -625,11 +632,12 @@ async function autoFit(P){try{var pg=await P.pdf.getPage(1);var vp=pg.getViewpor
 
 /* === RENDER PAGE === */
 async function renderPage(n,dir=0){
-  var P=activeP;if(!P||n<1||n>P.total||_rendering)return;_rendering=true;
+  var P=activeP;if(!P||n<1||n>P.total)return;if(_rendering){_pending={n,dir};return}_rendering=true;
   try{
   if(skipSep){var d=dir||((n>=curPg)?1:-1),tries=0;while((P.txt[n]||"").includes("SEPARA")&&tries<P.total){n+=d;n=Math.max(1,Math.min(P.total,n));tries++;if(tries>P.total)break}}
   if(n!==curPg){pgHistory.push(curPg);if(pgHistory.length>50)pgHistory.shift();resetPan()}
   curPg=n;
+  if(activeP){clearTimeout(_lpT);_lpT=setTimeout(()=>{try{DB.put("meta",{id:activeP.id,lastPg:curPg,ts:Date.now()}).catch(()=>{})}catch(e){}},800)}
   var viewer=$("#viewer"),oldCt=viewer.querySelector(".pg-ct");
   var ct=document.createElement("div");ct.className="pg-ct";
   if(!isZoomed()){if(dir>0)ct.classList.add("anim-up");else if(dir<0)ct.classList.add("anim-down");else ct.classList.add("anim-in")};
@@ -647,7 +655,7 @@ async function renderPage(n,dir=0){
   if(compareMode){ct.style.cssText="position:absolute;left:0;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center";renderCompare()}
   /* watermark */
   $("#watermark").textContent=n;
-  updateUI()}catch(ex){console.error("renderPage:",ex)}finally{_rendering=false}}
+  updateUI()}catch(ex){console.error("renderPage:",ex)}finally{_rendering=false;if(_pending){var _p=_pending;_pending=null;renderPage(_p.n,_p.dir)}}}
 
 function goTo(p,dir){if(!activeP)return;renderPage(Math.max(1,Math.min(activeP.total,p)),dir||0)}
 
@@ -926,20 +934,20 @@ function renderHistory(){
     files.reverse().forEach(f=>{
       var isActive=PDFS.some(p=>p.id===f.id);
       var row=document.createElement("div");row.className="hist-i";
-      row.innerHTML='<span class="hi-name">'+(isActive?"● ":"")+escH(f.name)+'</span><span class="hi-info">'+f.id.substring(0,8)+'</span><span class="hi-del">✕</span>';
+      row.innerHTML='<span class="hi-name">'+(isActive?"● ":"")+escH(f.name)+'</span><span class="hi-info">'+f.id.substring(0,8)+'</span><span class="hi-del" aria-label="Remover do histórico" role="button">✕</span>';
       row.querySelector(".hi-name").onclick=async()=>{
-        if(isActive){activeP=PDFS.find(p=>p.id===f.id);await autoFit(activeP);renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes();renderComments();
+        if(isActive){await switchToP(PDFS.find(p=>p.id===f.id));
           $("#historyModal").classList.remove("show");toast("Ativo: "+f.name);return}
         $("#historyModal").classList.remove("show");
         ld("Abrindo...",0);
         try{var buf=f.data.slice?f.data.slice(0):f.data;var pdf=await pdfjsLib.getDocument({data:buf}).promise;
           var P={id:f.id,name:f.name,pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
           var fo=await buildEventsFromOutline(P);await extractAll(P);parseSepPages(P);parseCapa(P);assignPolos(P);
-          if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);PDFS.push(P);activeP=P;
-          $("#welcome").style.display="none";$("#hud").classList.add("show");$("#rail").classList.add("show");$("#bottomBar").classList.add("show");
-          await autoFit(P);renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes();renderComments();
+          if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);
+          try{var mr=(await DB.getAll("meta")).find(x=>x.id===P.id);if(mr)P._lastPg=mr.lastPg}catch(_e){}
+          PDFS.push(P);await switchToP(P);
           ldOff();toast(P.total+" pág")}catch(e){ldOff();toast("Erro: "+e.message)}};
-      row.querySelector(".hi-del").onclick=e=>{e.stopPropagation();DB.del("files",f.id).then(()=>{toast("Removido");renderHistory()}).catch(()=>toast("Erro"))};
+      row.querySelector(".hi-del").onclick=e=>{e.stopPropagation();DB.del("meta",f.id).catch(()=>{});DB.del("files",f.id).then(()=>{toast("Removido");renderHistory()}).catch(()=>toast("Erro"))};
       list.appendChild(row)})}).catch(()=>{list.innerHTML='<div class="empty"><p>Erro ao carregar</p></div>'})}
 $("#btnHist").onclick=()=>{renderHistory();$("#historyModal").classList.add("show")};
 $("#histClose").onclick=()=>$("#historyModal").classList.remove("show");
@@ -1324,14 +1332,16 @@ function renderTabs(){
   ct.classList.add("show");
   PDFS.forEach(P=>{
     var tab=document.createElement("div");tab.className="ptab"+(P===activeP?" active":"");
-    tab.innerHTML='<span class="pt-name">'+escH(P.capa?.numero||P.name)+'</span>'+(PDFS.length>1?'<span class="pt-close">✕</span>':'');
-    tab.querySelector(".pt-name").onclick=async()=>{if(P===activeP)return;activeP=P;
-      await autoFit(P);renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes()};
+    tab.innerHTML='<span class="pt-name">'+escH(P.capa?.numero||P.name)+'</span>'+(PDFS.length>1?'<span class="pt-close" aria-label="Fechar aba" role="button">✕</span>':'');
+    tab.querySelector(".pt-name").onclick=async()=>{if(P===activeP)return;await switchToP(P)};
     var cl=tab.querySelector(".pt-close");if(cl)cl.onclick=e=>{e.stopPropagation();
       var idx=PDFS.indexOf(P);PDFS.splice(idx,1);
-      if(P===activeP){activeP=PDFS[0]||null;if(activeP){autoFit(activeP).then(()=>{renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes()})}
-        else{$("#welcome").style.display="flex";$("#hud").classList.remove("show");$("#rail").classList.remove("show");$("#bottomBar").classList.remove("show")}}
-      renderTabs()};
+      var wasActive=(P===activeP);
+      P.txt={};P._st=null;try{P.pdf&&P.pdf.destroy&&P.pdf.destroy()}catch(_e){}
+      if(wasActive){activeP=null;
+        if(PDFS[0]){switchToP(PDFS[0])}
+        else{$("#welcome").style.display="flex";$("#hud").classList.remove("show");$("#rail").classList.remove("show");$("#bottomBar").classList.remove("show");renderTabs()}}
+      else renderTabs()};
     ct.appendChild(tab)})}
 
 /* === VOICE NOTES === */
@@ -1449,18 +1459,20 @@ async function loadStores(){
   if(ov){try{JSON.parse(ov).forEach(v=>{v.id=v.id||(""+(v.ts||Date.now())+Math.random().toString(36).slice(2,6));vnotes.push(v);DB.put("vnotes",v).catch(()=>{})});localStorage.removeItem("au-vn")}catch(e){}}}
 await loadStores();
 
-/* === RESTORE === */
+/* === RESTORE (lazy: só o processo mais recente; demais via Histórico) === */
 (async()=>{try{var files=await DB.getAll("files");var pdfs=files.filter(f=>f.type==="pdf");
-  if(!pdfs.length)return;ld("Restaurando...",0);
-  for(var i=0;i<pdfs.length;i++){var f=pdfs[i];ld((i+1)+"/"+pdfs.length,Math.round(i/pdfs.length*100));
-    var buf=f.data.slice?f.data.slice(0):f.data;var pdf=await pdfjsLib.getDocument({data:buf}).promise;
-    var P={id:f.id,name:f.name,pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
-    var fo=await buildEventsFromOutline(P);await extractAll(P);parseSepPages(P);parseCapa(P);assignPolos(P);
-    if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);PDFS.push(P)}
-  if(PDFS.length){activeP=PDFS[0];$("#welcome").style.display="none";
-    $("#hud").classList.add("show");$("#rail").classList.add("show");$("#bottomBar").classList.add("show");
-    await autoFit(activeP);renderPage(1);buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();renderBM();renderTabs();renderVNotes();renderComments();
-    ldOff();toast(PDFS.length+" processo(s)")}else ldOff()
+  if(!pdfs.length)return;
+  var metas=[];try{metas=await DB.getAll("meta")}catch(_e){}
+  var mt={};metas.forEach(m=>{mt[m.id]=m.ts||0});
+  pdfs.sort((a,b)=>((mt[b.id]||+String(b.id).replace(/\D.*/,"")||0)-(mt[a.id]||+String(a.id).replace(/\D.*/,"")||0)));
+  var f=pdfs[0];ld("Restaurando...",0);
+  var buf=f.data.slice?f.data.slice(0):f.data;var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  var P={id:f.id,name:f.name,pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
+  var fo=await buildEventsFromOutline(P);await extractAll(P);parseSepPages(P);parseCapa(P);assignPolos(P);
+  if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);
+  var mr=metas.find(x=>x.id===P.id);if(mr)P._lastPg=mr.lastPg;
+  PDFS.push(P);await switchToP(P);
+  ldOff();toast(pdfs.length>1?"Processo restaurado · outros no Histórico":"Processo restaurado")
 }catch(e){ldOff();console.warn("Restore:",e)}})();
 
 /* === RESIZE === */
