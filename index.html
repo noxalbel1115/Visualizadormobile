@@ -86,6 +86,8 @@ input[type="file"]{display:none}
 
 /* PAGE WATERMARK — large semitransparent page number */
 #watermark{position:absolute;bottom:16px;right:16px;z-index:3;font-family:var(--serif);font-size:72px;font-weight:700;color:var(--wm);pointer-events:none;line-height:1;letter-spacing:-.04em;transition:opacity .2s}
+#ocrHint{position:absolute;top:calc(var(--sat) + 56px);left:50%;transform:translateX(-50%);z-index:16;display:none;align-items:center;gap:6px;font-family:var(--serif);font-size:11px;color:var(--warn);background:var(--bg1);border:1px solid var(--brd2);border-radius:14px;padding:5px 12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#ocrHint.show{display:flex}
 
 .tap-zone{position:absolute;top:0;bottom:0;z-index:5}.tap-prev{left:0;width:20%}.tap-next{right:0;width:20%}
 .tap-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,rgba(42,122,138,.12) 0%,transparent 70%);animation:rippleOut .5s ease-out forwards}
@@ -291,8 +293,11 @@ input[type="file"]{display:none}
 .vnote-ct{padding:6px 12px}
 
 /* === SHARE POSITION === */
-#shareModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
-#shareModal.show{display:flex}
+#shareModal,#settingsModal,#aiModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+#shareModal.show,#settingsModal.show,#aiModal.show{display:flex}
+.aiL{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);margin:8px 0 3px;font-weight:600}
+.aiI{width:100%;padding:8px;border:1px solid var(--brd);border-radius:var(--rs);background:var(--bg2);color:var(--tx);font-family:var(--mono);font-size:12px}
+.aiI:focus{outline:none;border-color:var(--gold)}
 .share-box{background:var(--bg1);border:1px solid var(--brd2);border-radius:var(--r);width:min(85vw,320px);padding:20px;text-align:center}
 .share-box h3{font-family:var(--serif);font-size:16px;color:var(--gold);margin-bottom:12px}
 .share-code{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--tx);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);padding:12px;margin:8px 0;letter-spacing:.05em;word-break:break-all;user-select:all}
@@ -407,6 +412,7 @@ input[type="file"]{display:none}
     <div id="dragInd"></div>
     <div id="zoomInd"></div>
     <div id="watermark"></div>
+    <div id="ocrHint">⊡ Página sem texto — toque para OCR</div>
   </div>
   <div id="hud"><div class="hud-logo">Autos<span>eproc</span></div><div class="hud-fill"></div><button class="hud-btn" id="btnAI" title="Resumir com IA" aria-label="Resumir com IA">✦</button><button class="hud-btn" id="btnSettings" title="Configurações" aria-label="Configurações">⚙</button><button class="hud-btn" id="btnCompare" title="Comparar" aria-label="Comparar páginas">⊞</button><button class="hud-btn" id="btnShare" title="Compartilhar posição" aria-label="Compartilhar posição">⤴</button><button class="hud-btn" id="btnPres" title="Apresentação" aria-label="Modo apresentação">▢</button><button class="hud-btn" id="btnHist" title="Histórico" aria-label="Histórico de processos">◷</button><button class="hud-btn" id="btnTheme" title="Tema" aria-label="Alternar tema claro/escuro">☽</button><button class="hud-btn" id="btnLoad" title="Abrir" aria-label="Abrir processo">+</button></div>
   <div id="rail"><div id="railTrack"><div id="railFill"></div><div id="railThumb"></div><div id="railTip">p.1</div></div><div id="railPreview"><canvas id="railPvCv"></canvas></div></div>
@@ -447,6 +453,8 @@ input[type="file"]{display:none}
 <div id="annotPopup"><div class="annot-box"><h3>Anotação</h3><div class="annot-ref" id="annotRef">—</div><img class="annot-preview" id="annotImg" style="display:none"><textarea class="annot-textarea" id="annotText" placeholder="Escreva seu comentário..."></textarea><div class="annot-btns"><button class="annot-btn" id="annotBtnCancel">Cancelar</button><button class="annot-btn primary" id="annotBtnSave">Salvar</button></div></div></div>
 <div id="shareModal"><div class="share-box"><h3>Compartilhar Posição</h3><div class="share-code" id="shareCode">—</div><div class="share-hint">Envie este código. O assessor abre o mesmo PDF e digita o código para ir à mesma página.</div><div class="share-btns"><button class="share-btn primary" id="shareCopy">Copiar</button><button class="share-btn secondary" id="shareClose">Fechar</button></div><div style="margin-top:12px;border-top:1px solid var(--brd);padding-top:12px"><div class="share-hint">Ir para posição recebida:</div><input type="text" id="shareInput" placeholder="Cole o código aqui" style="width:100%;padding:8px;border:1px solid var(--brd);border-radius:var(--rs);background:var(--bg2);color:var(--tx);font-family:var(--mono);font-size:13px;margin-top:6px;text-align:center"><button class="share-btn primary" id="shareGo" style="margin-top:8px">Ir</button></div></div></div>
 <div id="historyModal"><div class="hist-box"><div class="hist-head">Recentes<button class="hist-close" id="histClose">✕</button></div><div class="hist-scroll" id="histList"></div></div></div>
+<div id="settingsModal"><div class="share-box" style="text-align:left"><h3>Configurar IA</h3><div class="share-hint" style="text-align:left">Endpoint compatível com OpenAI (Groq, Gemini, DeepSeek, local…). A chave fica só neste dispositivo.</div><label class="aiL">Base URL</label><input type="text" id="aiBase" class="aiI" placeholder="https://api.groq.com/openai/v1"><label class="aiL">API key</label><input type="password" id="aiKey" class="aiI" placeholder="sk-..."><label class="aiL">Modelo</label><input type="text" id="aiModel" class="aiI" placeholder="llama-3.3-70b-versatile"><div class="share-btns"><button class="share-btn primary" id="aiSave">Salvar</button><button class="share-btn secondary" id="aiCfgClose">Fechar</button></div></div></div>
+<div id="aiModal"><div class="share-box" style="text-align:left"><h3>Resumo com IA</h3><div class="share-hint" id="aiScopeHint" style="text-align:left">Escopo:</div><div class="d-filters" id="aiScope" style="margin-bottom:8px"></div><div id="aiOut" style="font-size:12px;line-height:1.6;color:var(--tx);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);padding:10px;max-height:42vh;overflow:auto;white-space:pre-wrap;min-height:60px">—</div><div class="share-btns"><button class="share-btn primary" id="aiRun">Resumir</button><button class="share-btn secondary" id="aiCopy">Copiar</button><button class="share-btn secondary" id="aiToNote">Salvar nota</button><button class="share-btn secondary" id="aiClose">Fechar</button></div></div></div>
 <div id="loading"><div class="spin"></div><p id="ldTxt">Carregando...</p><div class="pbar"><div class="pfill" id="pfill"></div></div></div>
 <div class="toasts" id="toasts"></div>
 <input type="file" id="finput" accept="application/pdf" multiple>
@@ -609,7 +617,7 @@ async function loadPDF(file){
     ld("Processando...",10);var pdf=await pdfjsLib.getDocument({data:buf}).promise;
     var P={id:""+Date.now()+Math.random().toString(36).substr(2,4),name:file.name.replace(/\.pdf$/i,""),pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
     ld("Índice...",20);var fo=await buildEventsFromOutline(P);
-    ld("Texto...",40);await extractAll(P);
+    ld("Texto...",40);await extractAll(P);await applyStoredOCR(P);
     ld("Metadados...",65);parseSepPages(P);parseCapa(P);assignPolos(P);
     if(!fo||P.events.length===0){ld("Eventos...",75);buildEventsFromSeparators(P)}
     ld("Análise...",85);analyze(P);
@@ -662,6 +670,7 @@ function goTo(p,dir){if(!activeP)return;renderPage(Math.max(1,Math.min(activeP.t
 /* === UPDATE UI === */
 function updateUI(){
   if(!activeP)return;var P=activeP,pct=curPg/P.total;
+  $("#ocrHint").classList.toggle("show",!pgHasText(P,curPg)&&!_ocrBusy);
   $("#railFill").style.height=(pct*100)+"%";
   var railH=$("#railTrack").clientHeight||1;
   $("#railThumb").style.top=(pct*railH)+"px";
@@ -942,7 +951,7 @@ function renderHistory(){
         ld("Abrindo...",0);
         try{var buf=f.data.slice?f.data.slice(0):f.data;var pdf=await pdfjsLib.getDocument({data:buf}).promise;
           var P={id:f.id,name:f.name,pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
-          var fo=await buildEventsFromOutline(P);await extractAll(P);parseSepPages(P);parseCapa(P);assignPolos(P);
+          var fo=await buildEventsFromOutline(P);await extractAll(P);await applyStoredOCR(P);parseSepPages(P);parseCapa(P);assignPolos(P);
           if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);
           try{var mr=(await DB.getAll("meta")).find(x=>x.id===P.id);if(mr)P._lastPg=mr.lastPg}catch(_e){}
           PDFS.push(P);await switchToP(P);
@@ -1335,6 +1344,92 @@ $("#btnExportComments").onclick=async()=>{
   a.download="anotacoes-"+num.replace(/[^\w\d-]/g,"_")+".docx";a.click();
   toast("DOCX exportado")}catch(ex){toast("Erro: "+ex.message);console.error(ex)}};
 
+/* === OCR (Tesseract.js — sob demanda, escaneados) === */
+function pgHasText(P,n){return ((P.txt[n]||"").trim().length)>=8}
+function scannedPages(P){var a=[];for(var i=1;i<=P.total;i++)if(!pgHasText(P,i))a.push(i);return a}
+async function applyStoredOCR(P){try{var rows=await DB.getAll("ocr");rows.forEach(r=>{var i=(""+r.id).indexOf(":");if(i>0&&r.id.slice(0,i)===P.id){var pg=+r.id.slice(i+1);if(pg)P.txt[pg]=r.txt}})}catch(e){}}
+function loadTesseract(){if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  return new Promise((res,rej)=>{var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=()=>res(window.Tesseract);s.onerror=()=>rej(new Error("falha ao baixar OCR"));document.head.appendChild(s)})}
+async function ocrRender(P,n,scale){var page=await P.pdf.getPage(n);var vp=page.getViewport({scale:scale||2});
+  var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+  await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;return cv}
+function ocrRefresh(P){parseSepPages(P);parseCapa(P);assignPolos(P);analyze(P);
+  if(P===activeP){buildRailMarks();buildFilterChips();buildLegend();buildQuickJump();renderTree();renderAnalysis();updateUI()}}
+var _ocrBusy=false;
+async function ocrPage(n){if(_ocrBusy||!activeP)return;var P=activeP;
+  if(!window.Tesseract&&!navigator.onLine){toast("OCR requer internet na primeira vez");return}
+  _ocrBusy=true;
+  try{ld("Carregando OCR...",5);var T=await loadTesseract();
+    ld("Renderizando...",15);var cv=await ocrRender(P,n,2);
+    ld("Reconhecendo...",30);
+    var r=await T.recognize(cv,"por",{logger:m=>{if(m.status==="recognizing text")ld("OCR "+Math.round(m.progress*100)+"%",30+Math.round(m.progress*65))}});
+    var txt=((r&&r.data&&r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    if(txt){P.txt[n]=txt;DB.put("ocr",{id:P.id+":"+n,txt}).catch(()=>{});ocrRefresh(P);ldOff();toast("OCR concluído — p."+n)}
+    else{ldOff();toast("Nenhum texto reconhecido")}}
+  catch(e){ldOff();toast("Erro no OCR: "+(e.message||e));console.error(e)}
+  finally{_ocrBusy=false}}
+async function ocrBatch(pages){if(_ocrBusy||!activeP)return;var P=activeP;
+  if(!window.Tesseract&&!navigator.onLine){toast("OCR requer internet na primeira vez");return}
+  _ocrBusy=true;var done=0,hit=0;
+  try{ld("Carregando OCR...",2);var T=await loadTesseract();
+    for(var k=0;k<pages.length;k++){var n=pages[k];
+      ld("OCR "+(k+1)+"/"+pages.length+" (p."+n+")",2+Math.round(k/pages.length*95));
+      try{var cv=await ocrRender(P,n,2);var r=await T.recognize(cv,"por");
+        var txt=((r&&r.data&&r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+        if(txt){P.txt[n]=txt;hit++;DB.put("ocr",{id:P.id+":"+n,txt}).catch(()=>{})}}catch(_e){}
+      done++;await new Promise(r=>setTimeout(r,0))}
+    if(!P.events.length){var fo=await buildEventsFromOutline(P);if(!fo||!P.events.length)buildEventsFromSeparators(P)}
+    ocrRefresh(P);ldOff();toast("OCR: "+hit+"/"+done+" páginas com texto")}
+  catch(e){ldOff();toast("Erro no OCR: "+(e.message||e));console.error(e)}
+  finally{_ocrBusy=false}}
+$("#btnOCR").onclick=()=>{if(!activeP){toast("Carregue PDF");return}
+  var sc=scannedPages(activeP);
+  if(sc.length>1&&confirm("OCR de "+sc.length+" páginas escaneadas?\nOK = todas · Cancelar = só a página atual"))return ocrBatch(sc);
+  ocrPage(curPg)};
+$("#ocrHint").onclick=()=>{if(activeP)ocrPage(curPg)};
+
+/* === IA (endpoint genérico compatível com OpenAI) === */
+var aiCfg=JSON.parse(localStorage.getItem("au-ai")||"{}");
+var aiScopeSel="event";
+var AI_SYS="Você é um assistente jurídico. Resuma de forma objetiva e estruturada o trecho de autos judiciais a seguir: partes, pedido, fundamentos relevantes, decisão (se houver) e próximos passos/prazos. Responda em português, conciso, sem inventar informação que não esteja no texto.";
+function openSettings(){$("#aiBase").value=aiCfg.base||"";$("#aiKey").value=aiCfg.key||"";$("#aiModel").value=aiCfg.model||"";$("#settingsModal").classList.add("show")}
+$("#btnSettings").onclick=openSettings;
+$("#aiCfgClose").onclick=()=>$("#settingsModal").classList.remove("show");
+$("#settingsModal").onclick=e=>{if(e.target===$("#settingsModal"))$("#settingsModal").classList.remove("show")};
+$("#aiSave").onclick=()=>{aiCfg={base:$("#aiBase").value.trim(),key:$("#aiKey").value.trim(),model:$("#aiModel").value.trim()};localStorage.setItem("au-ai",JSON.stringify(aiCfg));$("#settingsModal").classList.remove("show");toast("IA configurada")};
+function aiCurrentEvent(P){var best=null;for(var i=0;i<P.events.length;i++){var ev=P.events[i];var mn=ev.startPg||Infinity;ev.docs.forEach(d=>{if(d.pg&&d.pg<mn)mn=d.pg;d.pages.forEach(p=>{if(p.pg&&p.pg<mn)mn=p.pg})});if(curPg>=mn)best={ev:ev,mn:mn,idx:i}}return best}
+function aiEventRange(P){var c=aiCurrentEvent(P);if(!c)return[curPg,curPg];var st=c.mn,en=P.total,nx=P.events[c.idx+1];if(nx){var nm=nx.startPg||Infinity;nx.docs.forEach(d=>{if(d.pg&&d.pg<nm)nm=d.pg});if(nm!==Infinity)en=nm-1}return[st,Math.max(st,en)]}
+function aiGather(scope){var P=activeP;if(!P)return"";
+  if(scope==="page")return P.txt[curPg]||"";
+  if(scope==="process"){var a=[];for(var i=1;i<=P.total;i++){var t=(P.txt[i]||"").trim();if(t)a.push(t)}return a.join("\n\n")}
+  var r=aiEventRange(P),o=[];for(var p=r[0];p<=r[1];p++){var x=(P.txt[p]||"").trim();if(x)o.push(x)}return o.join("\n\n")}
+function buildAiScope(){var ct=$("#aiScope");ct.innerHTML="";
+  [["page","Página"],["event","Evento"],["process","Processo"]].forEach(([k,l])=>{
+    var b=document.createElement("button");b.className="fchip"+(aiScopeSel===k?" active":"");b.textContent=l;
+    b.onclick=()=>{aiScopeSel=k;buildAiScope()};ct.appendChild(b)})}
+$("#btnAI").onclick=()=>{if(!activeP){toast("Carregue PDF");return}
+  if(!aiCfg.base||!aiCfg.key||!aiCfg.model){toast("Configure a IA primeiro");openSettings();return}
+  $("#aiOut").textContent="—";buildAiScope();$("#aiModal").classList.add("show")};
+$("#aiClose").onclick=()=>$("#aiModal").classList.remove("show");
+$("#aiModal").onclick=e=>{if(e.target===$("#aiModal"))$("#aiModal").classList.remove("show")};
+$("#aiCopy").onclick=()=>{var t=$("#aiOut").textContent;if(t&&t!=="—")copyText(t).then(ok=>toast(ok?"Copiado":"Erro"))};
+$("#aiToNote").onclick=()=>{var t=$("#aiOut").textContent;if(!t||t==="—"||t==="Gerando…"){toast("Gere o resumo primeiro");return}
+  var ref=getEprocRef(curPg);var _a={id:""+Date.now()+Math.random().toString(36).slice(2,6),pg:curPg,pid:activeP?.id||"",text:"[IA] "+t,ref:ref.label,img:null,ts:Date.now()};
+  annotations.push(_a);saveAnnot(_a);renderComments();toast("✎ Resumo salvo como nota")};
+$("#aiRun").onclick=async()=>{
+  if(!aiCfg.base||!aiCfg.key||!aiCfg.model){toast("Configure a IA (⚙)");openSettings();return}
+  if(!navigator.onLine){toast("IA requer internet");return}
+  var txt=aiGather(aiScopeSel);if(!txt.trim()){toast("Sem texto neste escopo (tente OCR)");return}
+  var trunc=txt.length>12000;txt=txt.slice(0,12000)+(trunc?"\n\n[...texto truncado...]":"");
+  $("#aiOut").textContent="Gerando…";$("#aiRun").disabled=true;
+  try{var res=await fetch(aiCfg.base.replace(/\/+$/,"")+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+aiCfg.key},body:JSON.stringify({model:aiCfg.model,temperature:.2,messages:[{role:"system",content:AI_SYS},{role:"user",content:txt}]})});
+    if(!res.ok){var et=await res.text().catch(()=>"");throw new Error("HTTP "+res.status+(et?" — "+et.slice(0,160):""))}
+    var j=await res.json();
+    var out=(j.choices&&j.choices[0]&&(j.choices[0].message&&j.choices[0].message.content||j.choices[0].text))||"(resposta vazia)";
+    $("#aiOut").textContent=out}
+  catch(e){$("#aiOut").textContent="Erro: "+(e.message||e)}
+  finally{$("#aiRun").disabled=false}};
+
 /* === PROCESS TABS === */
 function renderTabs(){
   var ct=$("#procTabs");ct.innerHTML="";
@@ -1478,7 +1573,7 @@ await loadStores();
   var f=pdfs[0];ld("Restaurando...",0);
   var buf=f.data.slice?f.data.slice(0):f.data;var pdf=await pdfjsLib.getDocument({data:buf}).promise;
   var P={id:f.id,name:f.name,pdf,total:pdf.numPages,txt:{},events:[],sepMeta:{},capa:{},analysis:{}};
-  var fo=await buildEventsFromOutline(P);await extractAll(P);parseSepPages(P);parseCapa(P);assignPolos(P);
+  var fo=await buildEventsFromOutline(P);await extractAll(P);await applyStoredOCR(P);parseSepPages(P);parseCapa(P);assignPolos(P);
   if(!fo||P.events.length===0)buildEventsFromSeparators(P);analyze(P);
   var mr=metas.find(x=>x.id===P.id);if(mr)P._lastPg=mr.lastPg;
   PDFS.push(P);await switchToP(P);
